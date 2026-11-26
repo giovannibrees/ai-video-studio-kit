@@ -23,3 +23,26 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - One cup per person, every prop listed once, people counted in every frame.
 - Watch every take at full speed with `docs/REVIEW_CHECKLIST.md`; `clip_qa.py` catches about two thirds of defects.
 - A "changes" note from the review page is added to the next prompt for that item; read it before regenerating.
+
+## Realism rules (added 26 Nov 2026, method in `docs/REALISM.md`)
+- All start frames go to the user as one board before any video credit. Never go shot by shot straight into video.
+- One person per shot by default, voice-over instead of on-camera dialogue, one light source (a window, a lamp), ordinary
+  faces with explicit age and skin detail. Prompts name equipment (lens, light in Kelvin, "handheld with low-frequency sway",
+  "natural real-time pace"), never "cinematic", "realistic" or "8K".
+- Location map per scene before any frame: each shot gets its own stretch of the set and its own camera direction. Two shots
+  that face opposite ways never share a background.
+- One fixed background plate per set; close and reverse shots are composites of the actor (`cutout.py`) on that plate.
+- Run `frame_check.py` on every start frame and `peoplecheck.py`, `idcheck.py` and `clip_qa.py` on every take. Fix every
+  FAIL before the user sees anything. An independent reviewer agent then checks every frame board and take batch with
+  `docs/REVIEW_CHECKLIST.md`; never skip it for speed, and never show it your own conclusions.
+- Never ask the video model to fold, open or close a product, to draw a caption, or to keep a product's shape while it
+  moves through hands. Show start and end states; draw captions with `lens_caption.py`.
+- Never put a product or brand name that is also a common word into a prompt. Describe the product instead.
+- Props are clean unless the script says otherwise: cups clean with coffee in them, tables without crumbs or stains.
+- Streets have a little life (one parked car, one far walker); interiors with extras give each extra a small action that
+  changes across shots.
+- Sound only of things the viewer can see. Use real recorded ambience, not generated beds, and check it is audible on
+  phone speakers (300 Hz to 8 kHz).
+- A recurring character keeps one fixed voice; place it on talking takes with `align_voice.py`.
+- Drafts for every shot first. Final resolution, `finish.py` and the sound mix happen once, on the approved draft film.
+- Budgets assume two rounds per shot.

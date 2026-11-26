@@ -52,8 +52,9 @@ the clip check and a human review, exactly as described below.
 6. [What it costs](#what-it-costs)
 7. [The script format](#the-script-format)
 8. [The extra tools](#the-extra-tools)
-9. [Folder layout](#folder-layout)
-10. [Troubleshooting](#troubleshooting)
+9. [Realism checks and finishing](#realism-checks-and-finishing)
+10. [Folder layout](#folder-layout)
+11. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -459,6 +460,59 @@ strongest shots go on the drops.
 A shared look for a project (`look.json`, created with `python3 look.py new projects/my-ad`): every frame prompt then
 starts with the palette, lens and film stock, the approved hero still goes in as reference image 1, and the grade runs
 once over the finished film.
+
+---
+
+## Realism checks and finishing
+
+Added 26 November 2026. These tools came out of a film with two recurring actors and a product, where the usual failures
+were a drifting face, an extra person walking into a take, a set that changed between shots and footage that looked too
+clean. The method behind them is in [`docs/REALISM.md`](docs/REALISM.md). They are optional and run on their own.
+
+One-time install (about 280 MB of models, all Apache 2.0 or MIT):
+
+```bash
+pip install -r requirements-checks.txt
+```
+
+```bash
+./get_models.sh
+```
+
+| Tool | What it does |
+|---|---|
+| `frame_check.py` | Start frames, before any video credit: people count, every face matched to your actors' real photos, one cup per person, no readable text |
+| `peoplecheck.py` | Takes: fails a clip in which an extra person appears at any point |
+| `idcheck.py` | Takes: how far the face drifts from the first frame (or a reference photo) across the clip |
+| `lipcheck.py` | Talking takes: mouth movement against the speech, and mouth movement while nobody speaks |
+| `align_voice.py` | Puts one fixed narrator or character voice on a talking take, word by word, so the voice and accent never change between shots |
+| `cutout.py` | Cuts a person out of an approved frame, to place them on one fixed background plate per set |
+| `lens_caption.py` | Draws a caption as light on a lens or screen, readable on bright backgrounds; the image model never writes text |
+| `finish.py` | The finishing pass on the final cut: slight blur against AI sharpness, soft film curve, lower saturation, vignette, moving grain |
+
+Check a start frame against your actors (one folder per actor with real photos, for example `projects/my-ad/actors/Alex/front.png`):
+
+```bash
+python3 frame_check.py projects/my-ad/frames/s02.png --people 1 --actors projects/my-ad/actors --cups 1
+```
+
+Check takes of a one-person shot for an extra person and for face drift:
+
+```bash
+python3 peoplecheck.py 1 projects/my-ad/takes/s02_*.mp4
+```
+
+```bash
+python3 idcheck.py projects/my-ad/takes/s02_a.mp4
+```
+
+An `idcheck.py` minimum below 0.36 means the face became someone else at some point in the clip. Finish the approved cut:
+
+```bash
+python3 finish.py projects/my-ad/cut/final.mp4 projects/my-ad/cut/final_finished.mp4
+```
+
+The checks count and measure. They do not judge physics, continuity or acting, so a person still watches every take.
 
 ---
 
