@@ -64,9 +64,9 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - Render 10 s takes for shots that must end on a finished action (a nod, a look down); 5 s takes end mid-gesture and the cut feels abrupt.
 - An image edit keeps the layout of its source (street width, room size) even when told otherwise. Change geometry in the 3D set and regenerate from its camera.
 - One approved face still per recurring actor goes into every frame and take as a reference; edit chains drift faces.
-- Generated background walkers and cars move backwards. Keep moving people and cars out of start frames; parked cars only.
+- Streets need life (parked and passing cars, walkers), but generated walkers and cars can move backwards. State each one's direction in the prompt, match it in the start frame, and reject takes with any reversal.
 - Never add saturation or contrast to faces in a per-shot grade, and do not dehaze in post (white turns pink). Fix haze in the start frame.
-- Blink and gaze detectors fail behind glasses; check eyes by eye at 100%.
+- Blink and gaze detectors fail behind reflective lenses; check those eyes by eye at 100%.
 - Review copies at 1080p and 2.6 Mbps or more; a low-bitrate proxy reads as a soft film.
 - Check frame corners for image-model watermarks.
 - Report the running project total (all services, credits and money) with every status message.
