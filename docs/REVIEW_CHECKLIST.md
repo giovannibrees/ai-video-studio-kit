@@ -26,3 +26,11 @@ slowly turning see-through. The human look is not optional.
 - Assume a defect until the frames show none.
 - Do not pass a clip because the defect is small: viewers see small things at full speed.
 - Watch at full speed and frame by frame (8 fps sheets or more), never three stills.
+
+## Added 29 Nov
+- Does any background person or car move backwards or slide?
+- Does the shot end on a finished action, or mid-gesture?
+- Is the far background hazy or foggy where the light is meant to be clear?
+- Are faces orange or over-saturated after the grade?
+- Any watermark or sparkle in a frame corner?
+- Eyes behind glasses: more than one blink in 4 s, or flicking gaze?
