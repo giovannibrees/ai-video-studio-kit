@@ -26,7 +26,8 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 
 ## Realism rules (added 26 Nov 2026, method in `docs/REALISM.md`)
 - All start frames go to the user as one board before any video credit. Never go shot by shot straight into video.
-- One person per shot by default, voice-over instead of on-camera dialogue, one light source (a window, a lamp), ordinary
+- One person per shot by default; voice-over is the safe default, talking-to-camera UGC needs a speech-driven route (approved
+  audio drives the face), never a silent take with a voice laid over it. One shot type per route: one light source (a window, a lamp) as a starting point, not a rule. Ordinary
   faces with explicit age and skin detail. Prompts name equipment (lens, light in Kelvin, "handheld with low-frequency sway",
   "natural real-time pace"), never "cinematic", "realistic" or "8K".
 - Location map per scene before any frame: each shot gets its own stretch of the set and its own camera direction. Two shots
@@ -41,8 +42,20 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - Props are clean unless the script says otherwise: cups clean with coffee in them, tables without crumbs or stains.
 - Streets have a little life (one parked car, one far walker); interiors with extras give each extra a small action that
   changes across shots.
-- Sound only of things the viewer can see. Use real recorded ambience, not generated beds, and check it is audible on
-  phone speakers (300 Hz to 8 kHz).
+- Sound: dialogue, room tone, Foley and music on separate tracks. Room tone and plausible offscreen sound are fine; sound
+  that contradicts the picture (traffic with no cars, a crowd in an empty room) is not. Check audibility on phone speakers
+  (300 Hz to 8 kHz).
 - A recurring character keeps one fixed voice; place it on talking takes with `align_voice.py`.
 - Drafts for every shot first. Final resolution, `finish.py` and the sound mix happen once, on the approved draft film.
 - Budgets assume two rounds per shot.
+
+## Review of 27 Nov (independent code review) applied
+- Delivery size and frame rate come from beats.json; finals default to 1080p; a cut that writes the wrong size stops.
+- Short takes and narration longer than its row stop the cut instead of freezing frames or overlapping lines.
+- finish.py keeps the soundtrack. align_voice.py stops on a transcript mismatch. idcheck/frame_check report UNKNOWN when no
+  face is measurable instead of passing.
+- Finals record which take and resolution they came from; a changed pick re-renders. A changed or rejected frame or take
+  reopens the clip and cut approvals that depended on it.
+- Run `python3 tests/test_delivery.py` after touching cut.py, finish.py, kie.py or studio.py.
+- Not done yet (open): a speech-driven talking-head route, cast and location reference packs, versioned approvals by hash,
+  the Seedance draft-to-final schema check against kie.ai's current docs, one QA runner that also checks finals.

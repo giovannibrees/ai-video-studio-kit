@@ -372,8 +372,11 @@ your balance does not cover it plus 10%.
 | Music, two takes | Suno V4.5+ | about 12 credits |
 | Narration | ElevenLabs | from your own ElevenLabs plan, about $0.08 per 1,000 characters |
 
-Rough totals: a 20-second UGC ad is about $3 as drafts and $6 to $8 with 720p finals. A 60-second brand film with 4
-draft takes per shot and 720p finals is about $40 to $65.
+Rough totals, counted from the templates (generated seconds include the margin each take needs, and retakes come on top):
+the 18-second UGC template asks for about 22 generated seconds per round, so four 480p draft takes are about $12.30, its
+start frames about $0.40 and 1080p finals about $17; with one round of retakes expect $35 to $45. A 60-second brand film
+with 4 draft takes per shot and 1080p finals is about $90 to $130. `plan_check.py` and each command print the estimate
+before anything is spent.
 
 Three rules keep the spend in check (`ledger.py`):
 - **Sample before batch**: more than three items in a step means one sample first, and the batch only after you approve it.
@@ -488,7 +491,7 @@ pip install -r requirements-checks.txt
 | `align_voice.py` | Puts one fixed narrator or character voice on a talking take, word by word, so the voice and accent never change between shots |
 | `cutout.py` | Cuts a person out of an approved frame, to place them on one fixed background plate per set |
 | `lens_caption.py` | Draws a caption as light on a lens or screen, readable on bright backgrounds; the image model never writes text |
-| `finish.py` | The finishing pass on the final cut: slight blur against AI sharpness, soft film curve, lower saturation, vignette, moving grain |
+| `finish.py` | The finishing pass on the final cut: slight blur against AI sharpness, soft film curve, lower saturation, vignette, moving grain. Keeps the soundtrack. A style choice, not a fix for a bad take |
 
 Check a start frame against your actors (one folder per actor with real photos, for example `projects/my-ad/actors/Alex/front.png`):
 
@@ -506,13 +509,20 @@ python3 peoplecheck.py 1 projects/my-ad/takes/s02_*.mp4
 python3 idcheck.py projects/my-ad/takes/s02_a.mp4
 ```
 
-An `idcheck.py` minimum below 0.36 means the face became someone else at some point in the clip. Finish the approved cut:
+An `idcheck.py` minimum below 0.36 means the face may have become someone else; side views score low even when correct,
+and `UNKNOWN` means the face was not measurable, so look at the take. The free delivery tests run with
+`python3 tests/test_delivery.py` (synthetic clips, no credits). Finish the approved cut:
 
 ```bash
 python3 finish.py projects/my-ad/cut/final.mp4 projects/my-ad/cut/final_finished.mp4
 ```
 
 The checks count and measure. They do not judge physics, continuity or acting, so a person still watches every take.
+
+Delivery size comes from `beats.json`: `"aspect": "9:16"` or `"1:1"` next to the 16:9 default, or an explicit
+`"delivery": {"width": 1080, "height": 1920, "fps": 30}`. The draft film is cut at two thirds of that size, finals at full
+size (1080p by default). A take shorter than its row, or a narration line longer than its row, stops the cut with a list
+of what to fix (set `"vo_overlap": true` on a row for an intended overlap).
 
 ---
 

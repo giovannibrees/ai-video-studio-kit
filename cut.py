@@ -8,7 +8,24 @@ import json
 import subprocess
 from pathlib import Path
 
-W, H, FPS = 1280, 720, 24
+W, H, FPS = 1280, 720, 24   # defaults; build() sets them from the project's delivery block
+
+
+def delivery(b, final):
+    """Canvas for this cut. beats.json may carry "delivery": {"width", "height", "fps"} (the final master); otherwise it follows
+    "aspect": 9:16 and 1:1 are supported next to 16:9. The draft film is cut at two thirds of the master size."""
+    d = b.get("delivery") or {}
+    base = {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(str(b.get("aspect", "")), (1920, 1080))
+    w, h = int(d.get("width", base[0])), int(d.get("height", base[1]))
+    if not final:
+        w, h = int(w * 2 / 3) // 2 * 2, int(h * 2 / 3) // 2 * 2
+    return w, h, int(d.get("fps", 24))
+
+
+def probe(path, entry="format=duration"):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", entry, "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True).stdout.strip()
+    return out
 FONT_BOLD = "DejaVuSans-Bold.ttf"
 FONT = "DejaVuSans.ttf"
 
@@ -35,8 +52,10 @@ def run(args):
 
 
 def build(p, b, ap, final=False):
+    global W, H, FPS
+    W, H, FPS = delivery(b, final)
     p = Path(p); work = p / "cut" / ("final_parts" if final else "draft_parts"); work.mkdir(parents=True, exist_ok=True)
-    parts, t, vo = [], 0.0, []
+    parts, t, vo, problems = [], 0.0, [], []
     for i, r in enumerate(b["rows"]):
         secs = float(r["seconds"]); out = work / f"{i:02d}_{r['id']}.mp4"
         if r.get("card"):
@@ -48,14 +67,23 @@ def build(p, b, ap, final=False):
             src = p / "finals" / f"{r['id']}.mp4" if final else p / "takes" / r["id"] / f"{take}.mp4"
             meta = json.loads((p / "takes" / r["id"] / "takes.json").read_text()).get(take, {})
             start = float((c.get("clean") or meta.get("clean") or [0])[0])
+            have = float(probe(src) or 0) - start
+            if have < secs - 0.25:   # a short take used to freeze on its last frame and shift nothing: now it stops the cut
+                problems.append(f"{r['id']}: the take has {have:.1f} s after its clean start, the row needs {secs:.1f} s")
             run(["-ss", f"{start:.2f}", "-i", str(src), "-t", f"{secs}", "-an", "-vf",
-                 f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=3,trim=duration={secs},format=yuv420p",
+                 f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=0.3,trim=duration={secs},format=yuv420p",
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(out)])
         parts.append(out)
         line = p / "vo" / "lines" / f"{r['id']}.mp3"
         if line.exists():
+            ld = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(line)],
+                                      capture_output=True, text=True).stdout.strip() or 0)
+            if 0.3 + ld > secs + 0.15 and not r.get("vo_overlap"):   # set "vo_overlap": true on a row for an intended J or L cut
+                problems.append(f"{r['id']}: the narration line is {ld:.1f} s, the row is {secs:.1f} s (shorten the line or lengthen the row)")
             vo.append((line, t + 0.3))
         t += secs
+    if problems:
+        raise SystemExit("cut stopped, fix these first:\n  " + "\n  ".join(problems))
     lst = work / "list.txt"; lst.write_text("".join(f"file '{x.resolve()}'\n" for x in parts))
     picture = work / "picture.mp4"
     vf = []
@@ -94,4 +122,7 @@ def build(p, b, ap, final=False):
              "-shortest", "-movflags", "+faststart", str(out)])
     else:
         run(["-i", str(picture), "-c", "copy", "-movflags", "+faststart", str(out)])
+    got = probe(out, "stream=width,height")
+    if got.replace(",", "x") != f"{W}x{H}":
+        raise SystemExit(f"cut wrote {got}, expected {W}x{H}")
     return out

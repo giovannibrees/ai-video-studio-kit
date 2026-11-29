@@ -45,8 +45,9 @@ def check(path, n_people, actors=None, who=None, cups=None, text_ok=False):
     n = len(people(bgr)); info['people'] = n
     if n != n_people: fails.append(f'{n} people, expected {n_people}')
     if actors:
-        b = bank(actors); info['faces'] = []
-        for f in faces(bgr):
+        b = bank(actors); info['faces'] = []; fs = faces(bgr)
+        if n_people > 0 and who and not fs: fails.append('UNKNOWN: ' + ', '.join(who) + ' expected but no face is measurable (turned away, too small or covered): check by eye')
+        for f in fs:
             name, s = max(((k, max(float(_rec.match(f, r, cv2.FaceRecognizerSF_FR_COSINE)) for r in v)) for k, v in b.items()), key=lambda x: x[1], default=('unknown', 0.0))
             info['faces'].append((name if s >= SAME else 'unknown', round(s, 2)))
             if s < SAME: fails.append(f'face matches no actor (best {name} {s:.2f})')

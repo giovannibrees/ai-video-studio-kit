@@ -85,6 +85,12 @@ def approve(p, body):
         ap.setdefault(stage, {})[item] = rec
     else:
         ap[stage] = rec
+    # anything built from a changed item is no longer approved: a new frame voids its clip and the cut, a new take voids the cut
+    stale = []
+    if stage == "frames" and item and status != "approved" and ap.get("clips", {}).pop(item, None): stale.append(f"clips/{item}")
+    if stage in ("frames", "clips") and (status != "approved" or stage == "clips") and ap.get("cut", {}).get("status") == "approved":
+        ap["cut"] = {"status": "review", "note": f"reopened: {stage} {item} changed"}; stale.append("cut")
+    if stale: rec["invalidated"] = stale
     log = ap.setdefault("_log", []); log.append({"stage": stage, "id": item, **rec})
     studio.save_approvals(p, ap)
     # the first approved frame or take is the sample that unlocks the batch

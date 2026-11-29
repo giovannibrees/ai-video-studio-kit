@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Giovanni Brees. All rights reserved. Proprietary software: see LICENSE. Do not copy or redistribute.
 """Lip-sync check: mouth opening per frame (MediaPipe face landmarks) against the speech envelope.
 Reports best correlation, the lag at which it peaks (+ = mouth late), and mouth motion while nobody speaks.
+This shows gross timing problems only. It cannot prove the right words, mouth shapes or speaker, and "face" below 0.8 means
+the score is not reliable. A person still watches and listens.
 Usage: python3 lipcheck.py clip.mp4 [audio.wav]  (default audio: the clip's own track)."""
 import sys, subprocess, numpy as np, cv2, mediapipe as mp
 from mediapipe.tasks.python import vision, BaseOptions

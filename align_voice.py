@@ -3,7 +3,9 @@
 """Puts one fixed TTS voice on a generated talking clip, word by word, so the voice (and accent) is identical in every shot
 while the words still land where the actor's mouth says them.
 Whisper word timestamps on the clip's own speech and on the TTS line; each TTS word is time-stretched (atempo) to the length
-of the same word in the clip and placed at its start. Usage: python3 align_voice.py clip.mp4 tts.mp3 out.wav"""
+of the same word in the clip and placed at its start. The two transcripts must match word for word, otherwise it stops.
+This fits timing only: it does not change mouth shapes, so check the result by eye and ear.
+Usage: python3 align_voice.py clip.mp4 tts.mp3 out.wav [--force]"""
 import sys, subprocess, numpy as np, tempfile, os
 from faster_whisper import WhisperModel
 SR = 44100
@@ -26,8 +28,9 @@ def main(clip, tts, out):
     m = WhisperModel('small.en', compute_type='int8')
     src, ref = words(m, clip), words(m, tts)
     if [w[0] for w in src] != [w[0] for w in ref]:
-        print('WARN word mismatch', [w[0] for w in src], [w[0] for w in ref])
-        n = min(len(src), len(ref)); src, ref = src[:n], ref[:n]
+        msg = f"word mismatch: clip says {[w[0] for w in src]}, voice line says {[w[0] for w in ref]}"
+        if '--force' not in sys.argv: raise SystemExit('STOPPED ' + msg + '. Regenerate the voice line with the exact words of the clip, or pass --force to pair words by position.')
+        print('WARN ' + msg); n = min(len(src), len(ref)); src, ref = src[:n], ref[:n]
     t = pcm(tts, SR); L = len(pcm(clip, SR)); y = np.zeros(L, np.float32)
     c = pcm(clip); e = np.array([np.sqrt(np.mean(c[i:i + 320] ** 2)) for i in range(0, len(c) - 320, 320)])
     onset = np.where(e > e.max() * 0.1)[0][0] * 0.02

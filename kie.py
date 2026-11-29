@@ -123,15 +123,16 @@ def take(first_frame, prompt, out, seconds=5, res="480p", draft=True, last_frame
         r = http_json(f"{API}/jobs/createTask", {"model": "bytedance/seedance-2-5", "input": inp})
         if r.get("code") != 200:
             print("  create rejected:", r.get("msg"), flush=True); time.sleep(15); continue
-        if _poll(r["data"]["taskId"], out, tries=360, wait=10) and healthy(out):
+        if _poll(r["data"]["taskId"], out, tries=360, wait=10) and healthy(out, seconds):
             return r["data"]["taskId"]
     return None
 
 
-def healthy(path):
+def healthy(path, seconds=None):
+    """Decodes cleanly and is as long as asked (a take more than 0.75 s short is rejected, not frozen in the cut)."""
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"], capture_output=True, text=True)
     d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], capture_output=True, text=True).stdout.strip()
-    return r.returncode == 0 and not r.stderr.strip() and d and float(d) >= 1.5
+    return bool(r.returncode == 0 and not r.stderr.strip() and d and float(d) >= max(1.5, (seconds or 0) - 0.75))
 
 
 # ---------- music ----------

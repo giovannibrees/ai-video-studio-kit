@@ -399,7 +399,10 @@ def cmd_final(a):
         take = ap["clips"][r["id"]]["take"]
         meta = json.loads((p / "takes" / r["id"] / "takes.json").read_text())[take]
         dur = min(12, max(4, round(r["seconds"] + 1)))
-        if not (p / "finals" / f"{r['id']}.mp4").exists():
+        fin = p / "finals" / f"{r['id']}.mp4"; tag = p / "finals" / f"{r['id']}.json"
+        made = json.loads(tag.read_text()) if tag.exists() else {}
+        if not fin.exists() or made.get("take") != take or made.get("res") != a.res:   # a final of another take or size is stale
+            if fin.exists(): fin.rename(fin.with_name(f"{r['id']}_{made.get('take', 'old')}_{made.get('res', 'x')}.mp4"))
             jobs.append((r, take, meta, dur)); secs += dur
     est = secs * kie.RATE[a.res]
     print(f"finals: {len(jobs)} shots, {secs} s at {a.res} = {money(est)}")
@@ -410,6 +413,7 @@ def cmd_final(a):
     for r, take, meta, dur in jobs:
         tid = kie.take(p / "frames" / f"{r['id']}.png", meta["prompt"], p / "finals" / f"{r['id']}.mp4", seconds=dur,
                        res=a.res, draft=False, draft_task_id=meta["task_id"])
+        if tid: (p / "finals" / f"{r['id']}.json").write_text(json.dumps({"take": take, "res": a.res, "task_id": tid, "draft_task_id": meta["task_id"]}))
         print(f"  {r['id']} ({take}): {'done' if tid else 'FAILED'}")
     ledger.spend(p, "finals", b0, kie.balance(), model="seedance-2-5", items=len(jobs))
     cmd_cut(a, final=True)
@@ -457,7 +461,7 @@ def main():
         sp.add_parser(c).add_argument("project")
     x = sp.add_parser("frames"); x.add_argument("project"); x.add_argument("--only", nargs="*")
     x = sp.add_parser("takes"); x.add_argument("project"); x.add_argument("--n", type=int, default=4); x.add_argument("--only", nargs="*")
-    x = sp.add_parser("final"); x.add_argument("project"); x.add_argument("--res", default="720p", choices=["720p", "1080p"])
+    x = sp.add_parser("final"); x.add_argument("project"); x.add_argument("--res", default="1080p", choices=["720p", "1080p"])
     x = sp.add_parser("review"); x.add_argument("project"); x.add_argument("--port", type=int, default=8765)
     x.add_argument("--export", help="write a static read-only copy of the page to this folder instead of serving it")
     a = ap.parse_args()
