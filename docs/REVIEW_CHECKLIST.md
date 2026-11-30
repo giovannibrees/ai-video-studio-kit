@@ -45,3 +45,6 @@ slowly turning see-through. The human look is not optional.
 - Open the cut_check pair sheets: does every background person and vehicle continue from where it was in the previous shot?
 - A bus or walker moving away must be the same size or smaller in the next shot; nothing appears, vanishes or turns around.
 - Does the background match the camera direction (same side of the street, same buildings behind the same person)?
+
+## Story sense across cuts
+- Read the scene's beat table first. For every cut: does the next shot make sense after this one for a viewer who only watches? An action the voice names (a nod, a look) is shown in that shot and is still true in the next one. A sudden extreme close-up and back out again with nothing gained is a FAIL.
