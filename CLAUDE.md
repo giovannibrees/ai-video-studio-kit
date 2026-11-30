@@ -79,3 +79,10 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - A defect the reviewer flags on a frame or a take is fixed or the shot is dropped. It never goes to video or into a cut.
 - Takes reused from another film get the same side-by-side check (face, glasses or props, wardrobe) before they are used.
 - One locked face crop per actor and one locked product crop per film; every frame and take is compared to them at 100%.
+
+## Notes from a reviewed batch (30 Nov)
+- A silent take where someone talks needs sound under it (muffled talk under room or street noise); otherwise the next talking take reads as the same words said twice.
+- Keep talking takes from the first word; no laugh or open mouth before the line.
+- A scene whose story is noise (a busy street) shows and plays the noise: a bus or traffic passing in a stated direction, real recorded street sound.
+- When the user prefers an untouched generated take, deliver it whole; remove plates and signs in the start frame, not by painting the video.
+- Streets read as real with mixed facades, cars on both sides, bikes and a few people; use the user's own location photos as the look reference.
