@@ -6,6 +6,7 @@ Exit 1 lists every missing item. scene.json: {"beats":[{shot, time, picture, act
   vehicles, sound}], "checks": {shot: {check_name: "evidence (file path or reviewer note)"}}}"""
 import sys, json
 BEFORE_RENDER = {
+ 'actor_soul_id':   'every actor in the shot has a trained Soul ID / Element (PROCESS.md step 2), id recorded',
  'beat_table':      'beat row exists: picture, action, framing (waist-up or closer when faces matter), voice line',
  'start_frame_regen': 'start frame regenerated or chained from the restored out-frame, never a pasted object or vehicle',
  'faces_restored':  'face-standard pass on every face (SOFTEN + locked face), crop sized to the face, no ghost or seam',
