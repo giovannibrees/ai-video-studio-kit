@@ -40,3 +40,8 @@ slowly turning see-through. The human look is not optional.
 - Every defect flagged on the start frame is gone in the take.
 - People stand where the previous and next shot put them (no sudden 3 m jumps between angles).
 - No arm or hand reaching into the lens in a first-person shot.
+
+## Across the cut (30 Nov)
+- Open the cut_check pair sheets: does every background person and vehicle continue from where it was in the previous shot?
+- A bus or walker moving away must be the same size or smaller in the next shot; nothing appears, vanishes or turns around.
+- Does the background match the camera direction (same side of the street, same buildings behind the same person)?

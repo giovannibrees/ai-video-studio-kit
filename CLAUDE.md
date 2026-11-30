@@ -86,3 +86,18 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - A scene whose story is noise (a busy street) shows and plays the noise: a bus or traffic passing in a stated direction, real recorded street sound.
 - When the user prefers an untouched generated take, deliver it whole; remove plates and signs in the start frame, not by painting the video.
 - Streets read as real with mixed facades, cars on both sides, bikes and a few people; use the user's own location photos as the look reference.
+
+## Scene logic across cuts (30 Nov, from a client review)
+- Shots of one scene are made in story order and chained: the start frame of shot N+1 is built from the LAST frame of the
+  approved take of shot N (a crop for a closer framing, an edit for a small pose change). Never start a later shot from the
+  scene's first master frame: the background would jump back in time (a bus that drove away comes back, walkers reset).
+- Every moving background element gets a line in the shot list's `moving` block, per shot: what it is, which way it moves
+  relative to the camera, and where it should be by the end of the shot. Far walkers walk away from camera, seen from behind,
+  so they keep getting farther while the leads walk toward camera.
+- Camera direction decides the background: a reverse angle shows what is behind the leads in the first angle. A bus seen
+  from behind driving away stays a bus seen from behind in every shot looking the same way; it only shows its front in a
+  shot looking the other way, after it has passed. Plan reverse angles in the 3D set first.
+- `python3 cut_check.py cutlist.json out_dir` puts the last frame of each shot next to the first frame of the next, measures
+  background people and vehicles relative to the leads, and fails a bus or walker that grows while moving away, a vehicle
+  that appears or vanishes, or far people that change in number. The pair sheets go to the independent reviewer with every
+  batch.
