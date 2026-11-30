@@ -11,6 +11,8 @@ Usage: python3 cut_check.py cutlist.json out_dir
 cutlist.json: [{"id": "2A", "clip": "takes/2A.mp4", "in": 0.5, "out": 3.5,
                 "moving": {"bus": "away", "person": "away"}}, ...]
   moving: optional, per COCO label, "away" (must not grow), "toward" (must not shrink), "parked" (must not change much).
+  framing: optional, "close" for a close-up whose background is a narrow, defocused slice: counts are not compared into or
+  out of it (things leave the frame), only the size of objects seen on both sides of the cut.
 Exit 1 when a pair fails; the pair sheets in out_dir go to the reviewer either way."""
 import sys, json, os, subprocess, cv2, numpy as np
 import detect
@@ -45,10 +47,11 @@ def main(cl, out):
         fa, fb = frame(a['clip'], a['out'] - 0.05), frame(b['clip'], b['in'])
         ca, oa = census(fa); cb, ob = census(fb)
         notes = []
+        close = 'close' in (a.get('framing'), b.get('framing'))
         for lab in sorted(set(ca) | set(cb)):
             na, nb = len(ca.get(lab, [])), len(cb.get(lab, []))
-            if lab in ('bus', 'truck') and na != nb: notes.append(f'{lab} count {na} -> {nb}')
-            if lab == 'person' and abs(na - nb) >= 2: notes.append(f'far people {na} -> {nb}')
+            if not close and lab in ('bus', 'truck') and na != nb: notes.append(f'{lab} count {na} -> {nb}')
+            if not close and lab == 'person' and abs(na - nb) >= 2: notes.append(f'far people {na} -> {nb}')
             way = (b.get('moving') or a.get('moving') or {}).get(lab)
             if na and nb:
                 ra, rb = ca[lab][0], cb[lab][0]
