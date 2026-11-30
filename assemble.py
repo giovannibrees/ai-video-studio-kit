@@ -11,6 +11,7 @@ def frames(path, n):
     while len(fs) < n:
         ok, f = c.read()
         if not ok: break
+        if f.shape[1] != 1920 or f.shape[0] != 1080: f = cv2.resize(f, (1920, 1080), interpolation=cv2.INTER_LANCZOS4)
         fs.append(f)
     return fs
 def sharp(f):
