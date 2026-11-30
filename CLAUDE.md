@@ -101,6 +101,7 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - A talking take that cuts back to a wider shot starts from the same last frame the close-up came from, with every actor's locked face crop as a reference (a talking take with only one face reference dropped the background walkers and drifted the other actor's face).
 - Background walkers who face the leads and walk the same way may keep pace or close in slowly (client note); walkers walking away must shrink. Either way they keep their side and distance across cuts.
 - Face standard: the real-skin restore of a close start frame (one Nano Banana Pro edit, the actor's real photo as image 2, "real unretouched skin with pores and fine lines, same age") is the look every face must reach. The client approved it as "the one we always need". The restored close-up then becomes that actor's locked face crop for every later frame and take.
+- Every frame where an actor's face shows, wide shots included, gets the face-standard pass before video (16:9 crop around the face, one image edit with the locked face, feathered paste back). A locked face given only as a video reference left the face soft in a wide shot.
 - `python3 cut_check.py cutlist.json out_dir` puts the last frame of each shot next to the first frame of the next, measures
   background people and vehicles relative to the leads, and fails a bus or walker that grows while moving away, a vehicle
   that appears or vanishes, or far people that change in number. The pair sheets go to the independent reviewer with every
