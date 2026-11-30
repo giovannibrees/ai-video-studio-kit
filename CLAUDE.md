@@ -104,6 +104,7 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - Every frame where an actor's face shows, wide shots included, gets the face-standard pass before video (16:9 crop around the face, one image edit with the locked face, feathered paste back). A locked face given only as a video reference left the face soft in a wide shot.
 - A scene's preview and draft always carry the script's narrator lines; never send a street scene with only ambience and muffled talk. Background talk stays low with fragments coming through; the narrator names the problem, the listener reacts on the line, then the speaker repeats the line clearly.
 - Faces in wide shots: the video model paints faces smaller than about 250 px tall, even from a restored start frame. Frame people waist-up or closer whenever their face matters; keep full-body wides for establishing only.
+- Face-standard recipe (30 Nov, measured): soften the 16:9 face crop first (downscale by 2.6 and back up, a soft crop), then one Nano Banana Pro restore with the locked face as image 2. A restore on clean AI skin keeps the wax; a soft crop makes the model rebuild pores, marks and stubble hairs.
 - `python3 cut_check.py cutlist.json out_dir` puts the last frame of each shot next to the first frame of the next, measures
   background people and vehicles relative to the leads, and fails a bus or walker that grows while moving away, a vehicle
   that appears or vanishes, or far people that change in number. The pair sheets go to the independent reviewer with every
