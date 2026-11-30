@@ -55,6 +55,9 @@ def beats(p):
     return json.loads((p / "beats.json").read_text())
 
 
+CLIP_BATCH = 3   # clips are made, reviewed and shown in batches of three; the next batch waits for the approval
+
+
 def approvals(p):
     f = p / "approvals.json"
     return json.loads(f.read_text()) if f.exists() else {}
@@ -299,6 +302,12 @@ def cmd_takes(a):
     need(rows or any(approved(ap, "frames", r["id"]) for r in shot_rows(b)), "no approved frames yet")
     if not rows:
         print("nothing to render: every approved frame has takes waiting for review"); return
+    waiting = [i for i, c in ap.get("clips", {}).items() if c.get("status") == "review"]
+    need(not waiting, f"clips still waiting for the independent review and your answer: {', '.join(waiting)}. "
+                      "Run the reviewer (studio.py reviewed ...), send the batch, and wait for the approval before the next batch")
+    if len(rows) > CLIP_BATCH:
+        print(f"{len(rows)} shots to render. Rendering the next {CLIP_BATCH} only; they are reviewed and approved before the next batch.")
+        rows = rows[:CLIP_BATCH]
     sampled = any(e.get("stage") == "takes" for e in ledger.entries(p, "sample_ok"))
     if len(rows) > ledger.SAMPLE_BATCH and not sampled:
         print(f"{len(rows)} shots to render. Rendering ONE shot first; approve a take on the review page and run takes again.")
@@ -369,12 +378,27 @@ def cmd_music(a):
     print("\n".join(f"  {x}" for x in out) or "music failed")
 
 
+# ---------- independent review of each take (before the person ever sees it) ----------
+def cmd_reviewed(a):
+    p = pdir(a.project); f = p / "takes" / a.shot / "takes.json"
+    need(f.exists(), f"no takes for {a.shot}")
+    meta = json.loads(f.read_text()); need(a.take in meta, f"no take {a.take} for {a.shot}")
+    meta[a.take]["review"] = {"verdict": a.verdict, "note": a.note or "", "t": time.strftime("%Y-%m-%d %H:%M")}
+    f.write_text(json.dumps(meta, indent=1)); print(f"{a.shot} {a.take}: {a.verdict}")
+
+
 # ---------- cut ----------
 def cmd_cut(a, final=False):
     import cut
     p = pdir(a.project); b = beats(p); ap = approvals(p)
     missing = [r["id"] for r in shot_rows(b) if not approved(ap, "clips", r["id"])]
     need(not missing, f"clips not approved yet: {', '.join(missing)}")
+    unreviewed = []
+    for r in shot_rows(b):
+        t = ap["clips"][r["id"]].get("take"); f = p / "takes" / r["id"] / "takes.json"
+        m = json.loads(f.read_text()).get(t, {}) if f.exists() else {}
+        if m.get("review", {}).get("verdict") != "PASS": unreviewed.append(f"{r['id']}/{t}")
+    need(not unreviewed, f"takes without a passed independent review: {', '.join(unreviewed)}")
     narrated = [r["id"] for r in b["rows"] if (r.get("vo") or "").strip()]
     if narrated:
         need(approved(ap, "voice"), "the script has narration but no narrator is chosen (studio.py voices, then pick one)")
@@ -461,13 +485,14 @@ def main():
         sp.add_parser(c).add_argument("project")
     x = sp.add_parser("frames"); x.add_argument("project"); x.add_argument("--only", nargs="*")
     x = sp.add_parser("takes"); x.add_argument("project"); x.add_argument("--n", type=int, default=4); x.add_argument("--only", nargs="*")
+    x = sp.add_parser("reviewed"); x.add_argument("project"); x.add_argument("shot"); x.add_argument("take"); x.add_argument("verdict", choices=["PASS", "FAIL"]); x.add_argument("--note")
     x = sp.add_parser("final"); x.add_argument("project"); x.add_argument("--res", default="1080p", choices=["720p", "1080p"])
     x = sp.add_parser("review"); x.add_argument("project"); x.add_argument("--port", type=int, default=8765)
     x.add_argument("--export", help="write a static read-only copy of the page to this folder instead of serving it")
     a = ap.parse_args()
     {"setup": cmd_setup, "new": cmd_new, "check": cmd_check, "blocking": cmd_blocking, "frames": cmd_frames, "takes": cmd_takes,
      "voices": cmd_voices, "vo": cmd_vo, "music": cmd_music, "cut": cmd_cut, "final": cmd_final, "status": cmd_status,
-     "review": cmd_review}[a.cmd](a)
+     "review": cmd_review, "reviewed": cmd_reviewed}[a.cmd](a)
 
 
 if __name__ == "__main__":

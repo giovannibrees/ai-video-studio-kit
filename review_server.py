@@ -76,6 +76,8 @@ def approve(p, body):
         meta = json.loads((p / "takes" / item / "takes.json").read_text())
         if take not in meta:
             raise ValueError("pick a take")
+        if meta[take].get("review", {}).get("verdict") != "PASS":
+            raise ValueError("this take has not passed the independent review yet")
         rec.update(take=take, clean=meta[take].get("clean"))
     if stage == "voice":
         rec.update(voice_id=body.get("voice_id"), name=body.get("name"))

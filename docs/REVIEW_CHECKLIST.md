@@ -34,3 +34,9 @@ slowly turning see-through. The human look is not optional.
 - Are faces orange or over-saturated after the grade?
 - Any watermark or sparkle in a frame corner?
 - Eyes behind glasses: more than one blink in 4 s, or flicking gaze?
+
+## Before every batch goes to the user (30 Nov)
+- Same face as the locked face crop, same product look as the locked product crop, same wardrobe as the locked look.
+- Every defect flagged on the start frame is gone in the take.
+- People stand where the previous and next shot put them (no sudden 3 m jumps between angles).
+- No arm or hand reaching into the lens in a first-person shot.

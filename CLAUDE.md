@@ -70,3 +70,12 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - Review copies at 1080p and 2.6 Mbps or more; a low-bitrate proxy reads as a soft film.
 - Check frame corners for image-model watermarks.
 - Report the running project total (all services, credits and money) with every status message.
+
+## Clip by clip, always (30 Nov, after a draft film that was full of defects)
+- Clips are made in batches of three (`CLIP_BATCH`). Each take is checked by `clip_qa.py` and then by an independent reviewer
+  agent BEFORE anyone sees it; record the verdict with `python3 studio.py reviewed <project> <shot> <take> PASS|FAIL --note`.
+- Only the three reviewed clips go to the user. The next batch starts only after the user approves this one
+  (`studio.py takes` refuses while clips wait). Approving a take that did not pass review, or cutting with one, is refused.
+- A defect the reviewer flags on a frame or a take is fixed or the shot is dropped. It never goes to video or into a cut.
+- Takes reused from another film get the same side-by-side check (face, glasses or props, wardrobe) before they are used.
+- One locked face crop per actor and one locked product crop per film; every frame and take is compared to them at 100%.
