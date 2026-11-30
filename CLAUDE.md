@@ -97,9 +97,10 @@ Read `README.md` for the flow and `docs/SCRIPTS.md` before writing any script.
 - Camera direction decides the background: a reverse angle shows what is behind the leads in the first angle. A bus seen
   from behind driving away stays a bus seen from behind in every shot looking the same way; it only shows its front in a
   shot looking the other way, after it has passed. Plan reverse angles in the 3D set first.
-- A close-up inside a walking scene is a crop of the previous approved take's last frame, restored with one Nano Banana Pro edit (the actor's locked face as image 2, "nothing added, removed or moved"). A cut-out actor on a crop from another part of the street put the walkers on the wrong side and at the wrong distance .
+- A close-up inside a walking scene is a crop of the previous approved take's last frame, restored with one Nano Banana Pro edit (the actor's locked face as image 2, "nothing added, removed or moved"). A cut-out actor on a crop from another part of the street put the walkers on the wrong side and at the wrong distance.
 - A talking take that cuts back to a wider shot starts from the same last frame the close-up came from, with every actor's locked face crop as a reference (a talking take with only one face reference dropped the background walkers and drifted the other actor's face).
 - Background walkers who face the leads and walk the same way may keep pace or close in slowly (client note); walkers walking away must shrink. Either way they keep their side and distance across cuts.
+- Face standard: the real-skin restore of a close start frame (one Nano Banana Pro edit, the actor's real photo as image 2, "real unretouched skin with pores and fine lines, same age") is the look every face must reach. The client approved it as "the one we always need". The restored close-up then becomes that actor's locked face crop for every later frame and take.
 - `python3 cut_check.py cutlist.json out_dir` puts the last frame of each shot next to the first frame of the next, measures
   background people and vehicles relative to the leads, and fails a bus or walker that grows while moving away, a vehicle
   that appears or vanishes, or far people that change in number. The pair sheets go to the independent reviewer with every

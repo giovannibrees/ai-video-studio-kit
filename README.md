@@ -15,6 +15,14 @@ the next prompt.
 
 ---
 
+## New: faces you believe, scenes that hold together
+
+Every film now gets a real-skin restore from one locked face per actor, and an automatic continuity check at every cut that reads the background (people, buses, cars, bikes) and flags anything that jumps, vanishes or moves the wrong way. See [what's new](docs/UPDATES.md).
+
+![Before and after the real-skin restore](docs/img/update_faces_zoom.jpg)
+
+---
+
 ## Real examples
 
 These frames and clips were made with this workflow for a music video, and each one passed review before it went into
