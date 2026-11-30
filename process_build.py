@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 D = json.loads((ROOT / "process_steps.json").read_text())
 E = html.escape
+WHO = D.get("approver", "Giovanni")
 n_steps = sum(len(p["steps"]) for p in D["phases"])
 n_gates = sum(1 for p in D["phases"] if p["gate"])
 
@@ -107,10 +108,10 @@ code{{display:inline-block;margin-top:6px;font:500 13px/1.4 ui-monospace,Menlo,m
 </style>
 <header class="band top"><div class="in">
 <h1>Video production steps</h1>
-<p class="lead">Every step from the first script draft to the delivered film. This is the follow list: each step is done, in order, for every video, and a gate is a hard stop until Giovanni says yes.</p>
+<p class="lead">Every step from the first script draft to the delivered film. This is the follow list: each step is done, in order, for every video, and a gate is a hard stop until {WHO} says yes.</p>
 <div class="figs"><div><b>{len(D['phases'])}</b>phases</div><div><b>{n_steps}</b>steps</div><div><b>{n_gates}</b>gated phases</div><div><b>{E(D['version'])}</b>version</div></div>
 <nav class="line" aria-label="Phases">{stations}</nav>
-<div class="key"><span><i></i>Phase</span><span><i class="c"></i>Ends at a gate: stop until Giovanni approves</span></div>
+<div class="key"><span><i></i>Phase</span><span><i class="c"></i>Ends at a gate: stop until {WHO} approves</span></div>
 </div></header>
 <section class="band always"><div class="in"><h2>Always, at every step</h2><ul>{always}</ul></div></section>
 {''.join(secs)}
