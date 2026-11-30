@@ -48,3 +48,6 @@ slowly turning see-through. The human look is not optional.
 
 ## Story sense across cuts
 - Read the scene's beat table first. For every cut: does the next shot make sense after this one for a viewer who only watches? An action the voice names (a nod, a look) is shown in that shot and is still true in the next one. A sudden extreme close-up and back out again with nothing gained is a FAIL.
+- A person the beat table says is talking must visibly talk in every frame of that beat. A frozen gesture or a still mouth under audible talk is a FAIL, never "acceptable".
+- Vehicles in the first frames must look like real photographed vehicles (panel lines, wheels, reflections, weight), not flat or plastic. Compare the first second with the rest of the take.
+- At every join, faces and background keep the same color and brightness.
