@@ -14,6 +14,8 @@ failure it prevents; every one of those failures already happened once.
 ## Step 2. Cast the actors and train a fixed face model per actor (hard rule)
 - For every recurring actor: one approved face (real skin, the client's pick), then about 25 photos of that same person
   (`actor_set.py`): varied angles, expressions, light and framing, real unretouched skin, same age.
+- Add about 10 photos per actor on real-photo bases with `ref_scout.py` (real phone clips as base for light, grain and lens; the face is always the actor's, face check against the source person), so the trained model learns real skin.
+- The client reviews the photo sets before any training.
 - Reviewer checks the set at 100%: same person in every photo, no speckles, no wax, no age drift. Drop bad photos.
 - Train one Higgsfield Soul ID per actor and save it as an Element. Record the ids in `assets/higgsfield-ids.md`.
 - Every frame and every take of that actor uses his Soul ID or Element. A single reference photo is never enough.
